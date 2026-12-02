@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sage">
+<meta name="theme-color" content="#faf9f5">
+<title>Sage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 26C6 13 14 6 26 6c0 12-7 20-20 20z' fill='%235c7f68'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#faf9f5; --surface:#ffffff; --ink:#1f1e1c; --ink-2:#55534e; --ink-3:#8a877f;
+  --line:#e8e5dc; --line-2:#d9d5c9;
+  --sage:#4f7360; --sage-strong:#3f5f4e; --sage-soft:#e9efe9; --sage-tint:#f3f6f2;
+  --shadow:0 1px 2px rgba(31,30,28,.04),0 4px 16px rgba(31,30,28,.05);
+  --shadow-lg:0 2px 4px rgba(31,30,28,.04),0 12px 36px rgba(31,30,28,.08);
+  --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#1c1c1a; --surface:#252523; --ink:#ecebe6; --ink-2:#b9b7af; --ink-3:#8c8a83;
+  --line:#34332f; --line-2:#45443f; --sage:#9cc1a8; --sage-strong:#b4d3be; --sage-soft:#2c3630; --sage-tint:#262b27;
+  --shadow:0 1px 2px rgba(0,0,0,.3); --shadow-lg:0 12px 36px rgba(0,0,0,.35);
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--sans);
+  padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 64px);-webkit-font-smoothing:antialiased}
+main{max-width:680px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--sage);outline-offset:2px;border-radius:8px}
+
+/* top bar */
+.top{display:flex;align-items:center;justify-content:space-between;height:56px}
+.brand{display:flex;align-items:center;gap:8px;font:500 18px var(--serif);letter-spacing:-.01em}
+.brand svg{width:22px;height:22px}
+.streak{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2);background:var(--surface);
+  border:1px solid var(--line);border-radius:999px;padding:5px 11px;box-shadow:var(--shadow)}
+.streak b{color:var(--sage-strong);font-weight:600}
+
+/* hero */
+.hero{text-align:center;padding:40px 0 28px}
+.mark{width:52px;height:52px;margin:0 auto 14px;display:block}
+.mark path{fill:none;stroke:var(--sage);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mark .leaf{stroke-dasharray:90;stroke-dashoffset:90;animation:draw 1.4s var(--ease) forwards}
+.mark .vein{stroke-dasharray:40;stroke-dashoffset:40;animation:draw .9s .9s var(--ease) forwards}
+.mark .fill{fill:var(--sage-soft);stroke:none;opacity:0;animation:fadein .8s 1.2s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fadein{to{opacity:1}}
+.greet{font:400 clamp(28px,6vw,38px)/1.15 var(--serif);letter-spacing:-.02em;margin:0}
+.sub{color:var(--ink-2);margin:10px 0 0;font-size:15px}
+
+/* controls */
+.controls{display:grid;gap:14px;margin-top:8px}
+.ctl-label{font-size:12px;font-weight:500;color:var(--ink-3);margin:0 0 6px 2px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.opt{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 13px;min-height:40px;
+  font-size:14px;color:var(--ink-2);transition:all .18s var(--ease)}
+.opt:hover{border-color:var(--line-2);color:var(--ink)}
+.opt[aria-pressed=true]{background:var(--sage-soft);border-color:color-mix(in srgb,var(--sage) 45%,transparent);color:var(--sage-strong);font-weight:500}
+
+/* prompt card */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);margin-top:20px}
+.prompt-card{padding:22px 22px 16px}
+.eyebrow{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500;color:var(--ink-3)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--sage)}
+.prompt{font:400 clamp(21px,4.6vw,25px)/1.4 var(--serif);letter-spacing:-.01em;margin:10px 0 4px;min-height:1.4em}
+.prompt .w{display:inline-block;opacity:0;filter:blur(4px);transform:translateY(3px);animation:word .45s var(--ease) forwards}
+@keyframes word{to{opacity:1;filter:blur(0);transform:none}}
+.ink{display:block;width:120px;height:10px;margin:2px 0 12px}
+.ink path{fill:none;stroke:var(--sage);stroke-width:2;stroke-linecap:round;stroke-dasharray:130;stroke-dashoffset:130;opacity:.7}
+.ink.go path{animation:draw .8s var(--ease) forwards}
+.guide{color:var(--ink-2);font-size:14px;margin:0;opacity:0;transition:opacity .4s}
+.guide.show{opacity:1}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);
+  border-radius:10px;padding:8px 13px;min-height:40px;font-size:14px;color:var(--ink-2);transition:all .18s var(--ease)}
+.btn:hover{background:var(--sage-tint);color:var(--ink);border-color:var(--line-2)}
+.btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.btn.spin svg{animation:spin .6s var(--ease)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* thinking shimmer */
+.thinking{background:linear-gradient(90deg,var(--ink-3) 0%,var(--ink-3) 35%,var(--sage) 50%,var(--ink-3) 65%,var(--ink-3) 100%);
+  background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 1.6s linear infinite;
+  font:italic 400 17px var(--serif)}
+@keyframes shimmer{from{background-position:100% 0}to{background-position:-50% 0}}
+
+/* readings */
+.readings{padding:6px 22px 10px;overflow:hidden}
+.readings[hidden]{display:none}
+.reading{padding:16px 0;border-top:1px solid var(--line);opacity:0;transform:translateY(8px);animation:rise .5s var(--ease) forwards}
+.reading:first-of-type{border-top:0}
+@keyframes rise{to{opacity:1;transform:none}}
+.who{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-weight:500}
+.who a{color:var(--sage-strong);text-decoration:none;font-weight:400;font-size:12px;white-space:nowrap}
+.who a:hover{text-decoration:underline}
+.avatar{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--sage-soft);color:var(--sage-strong);
+  font:500 12px var(--serif);margin-right:8px;flex:none}
+.who span{display:flex;align-items:center}
+.quote{font:400 16px/1.6 var(--serif);color:var(--ink);margin:8px 0 0}
+.src{color:var(--ink-3);font-size:12px;margin-top:6px}
+.note{color:var(--ink-3);font-size:12px;margin:4px 0 8px}
+
+/* composer */
+.composer{padding:6px 6px 8px;transition:box-shadow .25s var(--ease),border-color .25s}
+.composer:focus-within{box-shadow:var(--shadow-lg);border-color:var(--line-2)}
+textarea{display:block;width:100%;min-height:300px;border:0;background:transparent;color:var(--ink);padding:18px 16px 8px;
+  font:400 18px/1.75 var(--serif);resize:vertical;outline:none;caret-color:var(--sage)}
+textarea::placeholder{color:var(--ink-3);font-style:italic}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 10px 2px}
+.progress{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.ring{width:22px;height:22px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:2.5}
+.ring .bg{stroke:var(--line)}
+.ring .fg{stroke:var(--sage);stroke-linecap:round;stroke-dasharray:56.5;stroke-dashoffset:56.5;transition:stroke-dashoffset .3s var(--ease)}
+.save{display:inline-flex;align-items:center;gap:7px;border:0;background:var(--sage);color:#fff;border-radius:10px;
+  padding:9px 16px;min-height:40px;font-size:14px;font-weight:500;transition:background .18s,transform .1s}
+@media (prefers-color-scheme:dark){.save{color:#16201a}}
+.save:hover{background:var(--sage-strong)}
+.save:active{transform:scale(.97)}
+.save:disabled{opacity:.45;cursor:default}
+.save svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* past */
+.past-card{padding:4px 22px}
+summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:16px 0;cursor:pointer;font-size:14px;font-weight:500}
+summary::-webkit-details-marker{display:none}
+summary svg{width:16px;height:16px;stroke:var(--ink-3);fill:none;stroke-width:1.8;transition:transform .2s var(--ease)}
+details[open] summary svg{transform:rotate(180deg)}
+.entry{border-top:1px solid var(--line);padding:14px 0}
+.entry .meta{font-size:12px;color:var(--ink-3)}
+.entry .p{font:500 15px var(--serif);margin-top:3px}
+.entry .t{white-space:pre-wrap;font:400 15px/1.65 var(--serif);color:var(--ink-2);margin-top:8px}
+.empty{color:var(--ink-3);font-size:14px;padding:0 0 16px;margin:0}
+.export{margin:6px 0 18px}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translate(-50%,16px);opacity:0;
+  background:var(--ink);color:var(--bg);font-size:14px;padding:10px 16px;border-radius:12px;box-shadow:var(--shadow-lg);
+  transition:all .3s var(--ease);pointer-events:none;display:flex;align-items:center;gap:8px}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast svg{width:16px;height:16px;stroke:var(--sage);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:24;stroke-dashoffset:24}
+.toast.show svg{animation:draw .5s .15s var(--ease) forwards}
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 26C6 13 14 6 26 6c0 12-7 20-20 20z" fill="var(--sage)"/><path d="M8 24C13 18 18 13 23 9" stroke="var(--surface)" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>
+      Sage
+    </div>
+    <div class="streak" id="streak" aria-live="polite"></div>
+  </div>
+
+  <section class="hero">
+    <svg class="mark" viewBox="0 0 52 52" aria-hidden="true">
+      <path class="fill" d="M10 42C10 22 22 10 42 10c0 20-12 32-32 32z"/>
+      <path class="leaf" d="M10 42C10 22 22 10 42 10c0 20-12 32-32 32z"/>
+      <path class="vein" d="M13 39C21 30 29 22 37 15"/>
+    </svg>
+    <h1 class="greet" id="greet">Good evening</h1>
+    <p class="sub">A few quiet minutes. Your words, no one else's.</p>
+  </section>
+
+  <section class="controls" aria-label="Writing settings">
+    <div><p class="ctl-label" id="lenL">Length</p><div class="seg" id="lengths" role="group" aria-labelledby="lenL"></div></div>
+    <div><p class="ctl-label" id="kindL">Kind of writing</p><div class="seg" id="kinds" role="group" aria-labelledby="kindL"></div></div>
+  </section>
+
+  <section class="card">
+    <div class="prompt-card">
+      <div class="eyebrow"><span class="dot"></span><span id="dayLabel">Today's topic</span></div>
+      <p class="prompt" id="prompt" aria-live="polite"></p>
+      <svg class="ink" id="ink" viewBox="0 0 120 10" aria-hidden="true"><path d="M2 6c18-4 34 3 52-1s36-3 64 0"/></svg>
+      <p class="guide" id="guide"></p>
+      <div class="actions">
+        <button class="btn" id="regen"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>New topic</button>
+        <button class="btn" id="readBtn"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>Read first</button>
+      </div>
+    </div>
+    <div class="readings" id="readings" hidden></div>
+  </section>
+
+  <section class="card composer">
+    <label for="text" class="sr">Your writing</label>
+    <textarea id="text" placeholder="Start anywhere. You can fix it later."></textarea>
+    <div class="bar">
+      <div class="progress">
+        <svg class="ring" viewBox="0 0 22 22" aria-hidden="true"><circle class="bg" cx="11" cy="11" r="9"/><circle class="fg" id="ringFg" cx="11" cy="11" r="9"/></svg>
+        <span id="count"></span>
+      </div>
+      <button class="save" id="save" disabled><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Save</button>
+    </div>
+  </section>
+
+  <section class="card past-card">
+    <details>
+      <summary><span id="pastSum">Past writing</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div id="past"></div>
+      <button class="btn export" id="export"><svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>Download all as text</button>
+    </details>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span id="toastMsg"></span></div>
+
+<script>
+const LENGTHS = [
+  {id:'few', name:'A few sentences', words:60},
+  {id:'para', name:'Paragraph', words:150},
+  {id:'short', name:'Short essay', words:400},
+  {id:'long', name:'Full essay', words:800},
+];
+const KINDS = [
+  {id:'argue', name:'Argue', guide:{few:'Say what you believe and give one reason.',para:'Claim, one reason, one example.',short:'Claim, two reasons with examples, then answer the best objection.',long:'Claim, three reasons with evidence, the strongest counterargument answered fairly, and a conclusion that says why it matters.'}},
+  {id:'think', name:'Philosophy', guide:{few:'Give your honest first answer.',para:'Answer, then test it on one hard case.',short:'Define your terms, answer, then push on your own answer.',long:'Lay out two serious positions, weigh them, and land somewhere.'}},
+  {id:'reflect', name:'Reflect', guide:{few:'One moment, told plainly.',para:'Tell one moment and what it showed you.',short:'Tell the story, then what you think about it now.',long:'Tell it with detail, then trace how it changed you.'}},
+  {id:'explain', name:'Explain', guide:{few:'Explain it to a friend in plain words.',para:'What it is, how it works, why it matters.',short:'Explain it so a 12-year-old gets it, with one good comparison.',long:'Explain it fully: background, how it works, why people care, what is still unknown.'}},
+  {id:'learn', name:'Learn something new', guide:{few:'Read the background, then say what surprised you.',para:'Read the background, then explain it in your own words.',short:'Read, explain it in your own words, then connect it to something you know.',long:'Read, explain it, connect it to your life, and say what you would want to find out next.'}},
+];
+// t = prompt, w = Wikipedia page for background, v = Wikiquote pages, q = words to look for in quotes
+const TOPICS = [
+ {k:'argue',t:'Should homework be banned in schools?',w:'Homework',v:['John Dewey','Maria Montessori','Albert Einstein'],q:['learn','school','educat','teach']},
+ {k:'argue',t:'Is social media doing more harm than good?',w:'Social media',v:['Marshall McLuhan','Neil Postman','Henry David Thoreau'],q:['medium','news','technolog','solitude','amus']},
+ {k:'argue',t:'Should voting be required by law?',w:'Compulsory voting',v:['Thomas Jefferson','John Stuart Mill','Alexis de Tocqueville'],q:['vote','democra','govern','citizen']},
+ {k:'argue',t:'Is it ever right to break the law?',w:'Civil disobedience',v:['Henry David Thoreau','Martin Luther King Jr.','Socrates'],q:['law','unjust','justice','obey']},
+ {k:'argue',t:'Should college be free?',w:'Free education',v:['Horace Mann','Frederick Douglass','Adam Smith'],q:['educat','school','learn','knowledge']},
+ {k:'argue',t:'Do we owe anything to people who will live 200 years from now?',w:'Intergenerational equity',v:['Edmund Burke','Theodore Roosevelt','John Muir'],q:['future','generation','posterity','nature']},
+ {k:'argue',t:'Should we try to live forever if science allowed it?',w:'Life extension',v:['Seneca the Younger','Epicurus','Marcus Aurelius'],q:['death','life','die','time']},
+ {k:'argue',t:'Are zoos good for animals?',w:'Zoo',v:['Charles Darwin','Jane Goodall','John Muir'],q:['animal','nature','wild','creature']},
+ {k:'argue',t:'Is it better to be a specialist or a generalist?',w:'Polymath',v:['Leonardo da Vinci','Adam Smith','Benjamin Franklin'],q:['learn','knowledge','labour','work','study']},
+ {k:'argue',t:'Should money be the main measure of a good job?',w:'Job satisfaction',v:['Aristotle','Karl Marx','Henry David Thoreau'],q:['work','labor','labour','wealth','money']},
+ {k:'think',t:'What makes a life a good life?',w:'Eudaimonia',v:['Aristotle','Epicurus','Marcus Aurelius'],q:['happ','good','life','virtue']},
+ {k:'think',t:'If you could never be caught, would you still be honest?',w:'Ring of Gyges',v:['Plato','Immanuel Kant','Confucius'],q:['just','honest','virtue','right']},
+ {k:'think',t:'Are you the same person you were ten years ago?',w:'Personal identity',v:['John Locke','David Hume','Heraclitus'],q:['self','same','change','person']},
+ {k:'think',t:'Is it possible to be free if your choices are shaped by your past?',w:'Free will',v:['Baruch Spinoza','Jean-Paul Sartre','Arthur Schopenhauer'],q:['free','will','choose','choice']},
+ {k:'think',t:'Is a promise still binding when keeping it causes harm?',w:'Promise',v:['Immanuel Kant','John Stuart Mill','David Hume'],q:['promise','duty','moral','happiness']},
+ {k:'think',t:'Can you know anything for certain?',w:'Philosophical skepticism',v:['René Descartes','David Hume','Socrates'],q:['know','doubt','certain','truth']},
+ {k:'think',t:'Is it wiser to want less or to get more?',w:'Stoicism',v:['Epictetus','Seneca the Younger','Diogenes of Sinope'],q:['desire','want','wealth','rich','poor']},
+ {k:'think',t:'What do we owe a stranger?',w:'Altruism',v:['Peter Singer','Confucius','Leo Tolstoy'],q:['help','duty','love','neighbor','neighbour']},
+ {k:'think',t:'Does art have to be beautiful?',w:'Aesthetics',v:['Leo Tolstoy','Oscar Wilde','John Keats'],q:['art','beaut']},
+ {k:'reflect',t:'Write about a time you changed your mind about something important.',w:'Belief revision',v:['Ralph Waldo Emerson','Michel de Montaigne','Socrates'],q:['opinion','mind','change','consisten']},
+ {k:'reflect',t:'Describe a skill you learned the hard way.',w:'Deliberate practice',v:['Aristotle','Bruce Lee','Benjamin Franklin'],q:['practice','habit','learn','master']},
+ {k:'reflect',t:'Who taught you something without meaning to?',w:'Mentorship',v:['Confucius','Seneca the Younger','Ralph Waldo Emerson'],q:['teach','learn','example']},
+ {k:'reflect',t:'Write about a place that shaped you.',w:'Sense of place',v:['Henry David Thoreau','Willa Cather','John Muir'],q:['place','home','land','wood']},
+ {k:'reflect',t:'What is something you are quietly proud of?',w:'Pride',v:['Marcus Aurelius','Benjamin Franklin','Michel de Montaigne'],q:['pride','proud','humil','vanity']},
+ {k:'reflect',t:'Describe a failure that turned out to matter.',w:'Failure',v:['Thomas Edison','Samuel Beckett','Theodore Roosevelt'],q:['fail','try','effort','mistake']},
+ {k:'explain',t:'Explain why the sky is blue.',w:'Rayleigh scattering',v:['Isaac Newton','Richard Feynman','Carl Sagan'],q:['light','color','colour','sky','nature']},
+ {k:'explain',t:'Explain how a vaccine teaches the body.',w:'Vaccine',v:['Louis Pasteur','Edward Jenner','Marie Curie'],q:['science','chance','disease']},
+ {k:'explain',t:'Explain what inflation is and who it hurts.',w:'Inflation',v:['Milton Friedman','John Maynard Keynes','Adam Smith'],q:['inflation','money','price']},
+ {k:'explain',t:'Explain how the printing press changed the world.',w:'Printing press',v:['Victor Hugo','Francis Bacon','Martin Luther'],q:['print','book','word','read']},
+ {k:'explain',t:'Explain why we sleep.',w:'Sleep',v:['William Shakespeare','Aristotle','Benjamin Franklin'],q:['sleep','rest','dream','bed']},
+ {k:'explain',t:'Explain how evolution works to someone who has never heard of it.',w:'Natural selection',v:['Charles Darwin','Theodosius Dobzhansky','Alfred Russel Wallace'],q:['species','selection','evolution','nature']},
+];
+
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('dw.'+k); return v===null? d : JSON.parse(v);}catch(e){return d;} },
+  set(k, v){ try{ localStorage.setItem('dw.'+k, JSON.stringify(v)); }catch(e){} }
+};
+const today = () => new Date().toLocaleDateString('en-CA');
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+let state = {len: store.get('len','para'), kind: store.get('kind','argue'), roll: 0, topic: null, token: 0};
+
+function hash(s){ let h=2166136261; for(const c of s){ h^=c.charCodeAt(0); h=Math.imul(h,16777619);} return h>>>0; }
+function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+const hr = new Date().getHours();
+$('greet').textContent = hr<5 ? 'Writing late tonight' : hr<12 ? 'Good morning' : hr<18 ? 'Good afternoon' : 'Good evening';
+
+function options(el, list, key){
+  el.innerHTML='';
+  list.forEach(x=>{ const b=document.createElement('button'); b.className='opt'; b.textContent=x.name;
+    b.setAttribute('aria-pressed', state[key]===x.id);
+    b.onclick=()=>{ if(state[key]===x.id) return; state[key]=x.id; store.set(key,x.id); state.roll=0; options(el,list,key); newTopic(); };
+    el.appendChild(b); });
+}
+
+async function pickTopic(){
+  if(state.kind==='learn'){
+    try{
+      const r = await fetch('https://en.wikipedia.org/api/rest_v1/page/random/summary');
+      const j = await r.json();
+      return {k:'learn', t:`Learn about ${j.title}.`, w:j.title, v:[], q:[], live:j};
+    }catch(e){ return {k:'learn', t:'Learn about the Library of Alexandria.', w:'Library of Alexandria', v:['Carl Sagan'], q:['library','book','knowledge']}; }
+  }
+  const pool = TOPICS.filter(t=>t.k===state.kind);
+  return pool[(hash(today()+state.kind) + state.roll) % pool.length];
+}
+
+// streams the words in like a response being written
+async function stream(el, text, token){
+  el.innerHTML='';
+  const words = text.split(' ');
+  words.forEach((w,i)=>{ const s=document.createElement('span'); s.className='w'; s.style.animationDelay=(i*55)+'ms';
+    s.textContent=w; el.appendChild(s); if(i<words.length-1) el.appendChild(document.createTextNode(' ')); });
+  await sleep(words.length*55 + 250);
+  return token===state.token;
+}
+
+async function newTopic(){
+  const token = ++state.token;
+  const L = LENGTHS.find(l=>l.id===state.len), K = KINDS.find(k=>k.id===state.kind);
+  $('dayLabel').textContent = state.roll===0 && state.kind!=='learn' ? "Today's topic" : 'Your topic';
+  $('readings').hidden = true;
+  $('ink').classList.remove('go'); $('guide').classList.remove('show');
+  $('prompt').innerHTML = '<span class="thinking">'+(state.kind==='learn'?'Finding something new':'Choosing a topic')+'</span>';
+  const [topic] = await Promise.all([pickTopic(), sleep(550)]);
+  if(token!==state.token) return;
+  state.topic = topic;
+  $('guide').textContent = `About ${L.words} words. ${K.guide[state.len]}`;
+  if(!(await stream($('prompt'), topic.t, token))) return;
+  void $('ink').offsetWidth; $('ink').classList.add('go'); $('guide').classList.add('show');
+  count();
+}
+
+async function wikiSummary(title){
+  const r = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title.replace(/ /g,'_')));
+  if(!r.ok) throw 0; return r.json();
+}
+async function wikiquote(person, words){
+  const u = 'https://en.wikiquote.org/w/api.php?action=parse&format=json&formatversion=2&origin=*&redirects=1&prop=text&page='+encodeURIComponent(person);
+  const j = await (await fetch(u)).json();
+  if(!j.parse) throw 0;
+  const doc = new DOMParser().parseFromString(j.parse.text,'text/html');
+  const items = [...doc.querySelectorAll('.mw-parser-output > ul > li')].slice(0,120).map(li=>{
+    const sub = li.querySelector('ul'); const src = sub ? sub.textContent.trim().split('\n')[0] : '';
+    if(sub) sub.remove();
+    li.querySelectorAll('br').forEach(b=>b.replaceWith(' '));
+    return {q: li.textContent.replace(/\[\d+\]/g,'').replace(/\s+/g,' ').trim(), src};
+  }).filter(x=>x.q.length>40 && x.q.length<420);
+  if(!items.length) throw 0;
+  const hit = items.filter(x=>words.some(w=>x.q.toLowerCase().includes(w)));
+  const pool = hit.length ? hit : items;
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+const initials = n => n.split(' ').filter(w=>/^[A-Z]/.test(w)).slice(0,2).map(w=>w[0]).join('');
+
+async function readFirst(){
+  if(!state.topic) return;
+  const box = $('readings'), token = state.token, T = state.topic;
+  box.hidden = false;
+  box.innerHTML = '<p class="thinking" style="margin:14px 0">Gathering readings</p>';
+  const [bg, ...voices] = await Promise.all([
+    (T.live ? Promise.resolve(T.live) : wikiSummary(T.w)).catch(()=>null),
+    ...T.v.slice(0,3).map(p=>wikiquote(p,T.q).then(x=>({p,...x})).catch(()=>null))
+  ]);
+  if(token!==state.token) return;
+  const parts = [];
+  parts.push(bg
+    ? `<div class="reading"><div class="who"><span><span class="avatar">W</span>Background · ${esc(bg.title)}</span><a href="${esc(bg.content_urls.desktop.page)}" target="_blank" rel="noopener">Wikipedia</a></div><p class="quote">${esc(bg.extract)}</p></div>`
+    : `<div class="reading"><p class="note">The background reading could not load. Are you offline?</p></div>`);
+  voices.filter(Boolean).forEach(v=>parts.push(
+    `<div class="reading"><div class="who"><span><span class="avatar">${esc(initials(v.p))}</span>${esc(v.p)}</span><a href="https://en.wikiquote.org/wiki/${encodeURIComponent(v.p.replace(/ /g,'_'))}" target="_blank" rel="noopener">Wikiquote</a></div><p class="quote">“${esc(v.q)}”</p>${v.src?`<div class="src">${esc(v.src)}</div>`:''}</div>`));
+  box.innerHTML = parts.join('') + (T.v.length ? '<p class="note">Quotes come from each person’s Wikiquote page and may only touch the topic loosely. Agree, push back, or ignore them.</p>' : '');
+  [...box.querySelectorAll('.reading')].forEach((el,i)=>el.style.animationDelay=(i*120)+'ms');
+}
+
+function words(s){ return (s.trim().match(/\S+/g)||[]).length; }
+function count(){
+  const n = words($('text').value), goal = LENGTHS.find(l=>l.id===state.len).words;
+  $('ringFg').style.strokeDashoffset = 56.5 * (1 - Math.min(1, n/goal));
+  $('count').textContent = n>=goal ? `${n} words · goal reached` : `${n} of ${goal} words`;
+  $('save').disabled = n===0;
+  store.set('draft', $('text').value);
+}
+
+function streakDays(){
+  const days = new Set(store.get('entries',[]).map(e=>e.date));
+  let n=0, d=new Date();
+  if(!days.has(today())) d.setDate(d.getDate()-1);
+  while(days.has(d.toLocaleDateString('en-CA'))){ n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+function streak(){
+  const n = streakDays();
+  $('streak').innerHTML = n ? `<b>${n}</b> day${n>1?'s':''} in a row` : 'Start a streak today';
+}
+
+function showPast(){
+  const e = store.get('entries',[]);
+  $('pastSum').textContent = e.length ? `Past writing · ${e.length}` : 'Past writing';
+  $('past').innerHTML = e.slice().reverse().map(x=>`<div class="entry"><div class="meta">${x.date} · ${x.words} words</div><div class="p">${esc(x.prompt)}</div><div class="t">${esc(x.text)}</div></div>`).join('') || '<p class="empty">Nothing saved yet. Your first piece will live here.</p>';
+  $('export').hidden = !e.length;
+}
+
+let toastTimer;
+function toast(msg){
+  $('toastMsg').textContent = msg; const t=$('toast');
+  t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+$('regen').onclick = ()=>{ const b=$('regen'); b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin'); state.roll++; newTopic(); };
+$('readBtn').onclick = readFirst;
+$('text').oninput = count;
+$('save').onclick = ()=>{
+  const text = $('text').value.trim(); if(!text || !state.topic) return;
+  const e = store.get('entries',[]);
+  e.push({date: today(), prompt: state.topic.t, kind: state.kind, len: state.len, words: words(text), text});
+  store.set('entries', e); $('text').value=''; store.set('draft','');
+  count(); streak(); showPast();
+  const n = streakDays();
+  toast(n>1 ? `Saved. ${n} days in a row.` : 'Saved. Nice work today.');
+};
+$('export').onclick = ()=>{
+  const out = store.get('entries',[]).map(x=>`${x.date} | ${x.prompt}\n\n${x.text}\n\n----\n`).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out],{type:'text/plain'}));
+  a.download = 'sage-writing.txt'; a.click();
+};
+
+$('text').value = store.get('draft','');
+options($('lengths'), LENGTHS, 'len');
+options($('kinds'), KINDS, 'kind');
+streak(); showPast(); newTopic();
+</script>
+</body>
+</html>
